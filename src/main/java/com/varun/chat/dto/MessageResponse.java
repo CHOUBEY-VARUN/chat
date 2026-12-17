@@ -13,10 +13,10 @@ public record MessageResponse(
 
     public static MessageResponse fromMessage(Message message) {
         return new MessageResponse(
-                message.id(),
-                message.sender(),
-                message.content(),
-                message.createdAt()
+                message.getId(),
+                message.getSender(),
+                message.getContent(),
+                message.getCreatedAt()
         );
     }
 }

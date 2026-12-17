@@ -1,32 +1,31 @@
 package com.varun.chat.service;
-import java.time.Instant;
-import java.util.ArrayList;
+
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
 import com.varun.chat.model.Message;
+import com.varun.chat.repository.MessageRepository;
 
 @Service
-public class MessageService{
-  private final Map<Long, Message> messages = new ConcurrentHashMap<>();
-  private final AtomicLong messageIdCounter = new AtomicLong(1);
-  public Message sendMessage(String sender, String content) {
-    long messageId = messageIdCounter.getAndIncrement();
-    Message message = new Message(messageId, sender, content, Instant.now());
-    messages.put(messageId, message); 
-    return message;
-  }
+public class MessageService {
 
-  public List<Message> getAllMessages() {
-    return new ArrayList<>(messages.values());
-  }
+    private final MessageRepository messageRepository;
+    public MessageService(MessageRepository messageRepository) {
+        this.messageRepository = messageRepository;
+    }
 
-  public Optional<Message> getMessageById(Long id) {
-    return Optional.ofNullable(messages.get(id));
-  }
+    public Message sendMessage(String sender, String content) {
+        Message message = new Message(sender, content);
+        return messageRepository.save(message);
+    }
+
+    public List<Message> getAllMessages() {
+        return messageRepository.findAll();
+    }
+
+    public Optional<Message> getMessageById(Long id) {
+        return messageRepository.findById(id);
+    }
 }
