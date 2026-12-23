@@ -15,6 +15,8 @@ import com.varun.chat.dto.MessageResponse;
 import com.varun.chat.dto.SendMessage;
 import com.varun.chat.model.Message;
 import com.varun.chat.service.MessageService;
+import com.varun.chat.model.Conversation;
+import com.varun.chat.model.User;
 
 import jakarta.validation.Valid;
 
@@ -29,26 +31,27 @@ public class MessageController {
     }
 
     @PostMapping
-    public ResponseEntity<MessageResponse> sendMessage(@Valid @RequestBody SendMessage request) {
-        Message message = messageService.sendMessage(
-                request.sender(),
+    public ResponseEntity<MessageResponse> sendMessage(
+            @Valid @RequestBody SendMessage request) {
+
+        MessageResponse response = messageService.sendMessage(
+                request.senderId(),
+                request.conversationId(),
                 request.content()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(MessageResponse.fromMessage(message));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     public ResponseEntity<List<MessageResponse>> getAllMessages() {
-        List<MessageResponse> messages = messageService.getAllMessages().stream()
-                .map(MessageResponse::fromMessage)
-                .toList();
-        return ResponseEntity.ok(messages);
+        return ResponseEntity.ok(messageService.getAllMessages());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MessageResponse> getMessageById(@PathVariable Long id) {
+    public ResponseEntity<MessageResponse> getMessageById(
+            @PathVariable Long id) {
         return messageService.getMessageById(id)
-                .map(MessageResponse::fromMessage)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
